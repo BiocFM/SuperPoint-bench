@@ -4,7 +4,8 @@ An experimental benchmarking suite for various torch implementations of [rpautra
 
 ## Project Structure
 
-feature-matching-benchmark/     
+```
+SuperPoint-bench/     
 ├───Images/                # Put your input images here (.png, .jpg, .tif)  
 ├───libtorch               # C++ code  
 ├───PyTorch/               # Python scripts  
@@ -19,19 +20,24 @@ feature-matching-benchmark/
 │   ├───Python/             # Python script results  
 │   └───R/                  # R script results  
 └───README.md              # This file  
+```
 
 ## Quick Start
 
 1. Clone this repository
 
+```
 git clone https://github.com/dominik-sagebiel/feature-matching-benchmark.git       
 cd feature-matching-benchmark  
+```
 
 2. Clone external repositories into Repos/
 
+```
 cd Repos  
 git clone https://github.com/rpautrat/SuperPoint.git
 cd ..  
+```
 
 3. Add your images
 
