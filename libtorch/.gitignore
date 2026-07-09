@@ -1,0 +1,6 @@
+*.h
+libtorch/
+build/
+*.zip
+*.png
+*.txt

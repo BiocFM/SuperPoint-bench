@@ -24,11 +24,18 @@ Download the two files from the official stb repository and place them in your p
 ### 2. Install Libtorch
 
 Download the **CPU** shared version for Windows from the [official PyTorch website](https://pytorch.org/get-started/locally/).    
+
 Example link for version 2.7.0 (CPU)(Windows):    
 https://download.pytorch.org/libtorch/cpu/libtorch-win-shared-with-deps-2.7.0%2Bcpu.zip    
+
+Example link for version 2.7.0 (CPU)(MacOS):    
+https://download.pytorch.org/libtorch/cpu/libtorch-macos-arm64-2.13.0.zip  
+
 Extract the archive so that you have a folder named `libtorch` inside the project root.  
 
 ### 3. Build with CMake  
+
+#### For Windows 
 
 Open a **x64 Native Tools Command Prompt for VS 2022**, navigate to the project root, and run:  
 
@@ -39,9 +46,20 @@ cmake -G "Visual Studio 17 2022" -A x64 -T v143 -DCMAKE_PREFIX_PATH="../libtorch
 cmake --build . --config Release 
 ```
 
-- Move .pt file and input image to /Release folder within /build.    
-- It is recommended, for consistency, that a Resized_Image.png, which is resized 
-by the Resize_Image.py script from the Python folder is used as input   
+#### For MacOS 
+
+```cmd  
+cmake -S . -B build   -DCMAKE_PREFIX_PATH="$PWD/libtorch"
+cmake --build build
+```
+
+### 4. Run
+
+Input any image as an argument as you like.
+
+```
+./build/run_superpoint ../Images/HEstain.png 
+```
 
 ## Now the structure should look like this:  
 

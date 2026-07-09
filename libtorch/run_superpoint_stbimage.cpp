@@ -3,6 +3,8 @@
 #include <chrono>
 #include <vector>
 #include <cmath>
+#include <fstream>
+#include <iomanip>
 
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
@@ -28,14 +30,14 @@ void draw_circle(unsigned char* img, int w, int h, int cx, int cy, int radius,
     }
 }
 
-int main() {
+int main(int argc, char* argv[]) {
     try {
         std::cout << "Loading model..." << std::endl;
         torch::jit::script::Module module = torch::jit::load("superpoint_batchsize1_traced.pt");
         module.eval();
 
         // Load image (grayscale)
-        const char* image_path = "Resized_Image.png";
+        const char* image_path = argv[1];
         int width, height, channels;
         unsigned char* img_gray = stbi_load(image_path, &width, &height, &channels, 1); // force grayscale
         if (!img_gray) {
@@ -78,13 +80,36 @@ int main() {
             img_rgb[i*3 + 2] = img_gray[i];
         }
 
-        // Draw keypoints as red circles (radius 2)
+        // Make sure keypoints are on CPU and contiguous before using accessor
+        auto keypoints_cpu = keypoints.detach().to(torch::kCPU).contiguous();
+        const char* keypoints_path = "keypoints.txt";
+        std::ofstream keypoint_file(keypoints_path);
+        if (!keypoint_file.is_open()) {
+            std::cerr << "Failed to open keypoints.txt for writing" << std::endl;
+            return 1;
+        }
+        keypoint_file << "# x y\n";
+        keypoint_file << std::fixed << std::setprecision(6);
+
+        // Draw keypoints as red circles (radius 2) and write
         auto kp_acc = keypoints.accessor<float, 2>();
         for (int i = 0; i < keypoints.size(0); ++i) {
-            int x = static_cast<int>(kp_acc[i][0]);
-            int y = static_cast<int>(kp_acc[i][1]);
+
+            float x_f = kp_acc[i][0];
+            float y_f = kp_acc[i][1];
+            int x = static_cast<int>(x_f);
+            int y = static_cast<int>(y_f);
+
+            // Save keypoint coordinates to text file
+            keypoint_file << x_f << " " << y_f << "\n";
+
+            // Draw keypoint on image
             draw_circle(img_rgb, width, height, x, y, 2, 255, 0, 0); // red
         }
+
+        // close writing
+        keypoint_file.close();
+        std::cout << "Saved keypoints to " << keypoints_path << std::endl;
 
         // Save result as PNG
         const char* output_path = "keypoints_output.png";
